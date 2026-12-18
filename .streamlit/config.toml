@@ -1,0 +1,19 @@
+[theme]
+base = "light"
+primaryColor = "#A8323E"
+backgroundColor = "#FAF6EF"
+secondaryBackgroundColor = "#F1EADC"
+textColor = "#1F2924"
+linkColor = "#A8323E"
+borderColor = "#E4DACA"
+baseRadius = "12px"
+buttonRadius = "999px"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "Fraunces:https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
