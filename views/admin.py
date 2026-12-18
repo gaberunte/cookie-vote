@@ -175,6 +175,20 @@ def _categories_tab() -> None:
 
 # ----------------------------------------------------------------- guests
 
+def _votes_csv(guests, cookies, categories, lat) -> bytes:
+    """One row per guest x cookie x category with that guest's latest score."""
+    cols = ["guest", "cookie", "baker", "category", "score", "rated_at"]
+    if lat.empty:
+        return pd.DataFrame(columns=cols).to_csv(index=False).encode()
+    df = (lat.merge(guests[["id", "name"]].rename(columns={"id": "guest_id", "name": "guest"}), on="guest_id")
+             .merge(cookies[["id", "name", "baker"]].rename(columns={"id": "cookie_id", "name": "cookie"}), on="cookie_id")
+             .merge(categories[["id", "name", "sort_order"]].rename(columns={"id": "category_id", "name": "category"}),
+                    on="category_id"))
+    df["rated_at"] = df["created_at"].dt.strftime("%Y-%m-%d %H:%M:%S UTC")
+    df = df.sort_values(["guest", "cookie", "sort_order"])
+    return df[cols].to_csv(index=False).encode()
+
+
 def _guests_tab(settings) -> None:
     guests = db.list_guests()
     if guests.empty:
@@ -193,6 +207,9 @@ def _guests_tab(settings) -> None:
         rows.append({"Guest": g.name, "Cookies rated": full, "Own cookie skipped": skipped,
                      "Done": "Yes" if full + skipped >= len(cookies) and len(cookies) else ""})
     st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+
+    st.download_button("Download all votes (CSV)", _votes_csv(guests, cookies, categories, lat),
+                       "cookie-votes.csv", "text/csv", icon=":material/download:")
 
     if settings["phase"] != "revealed":
         st.caption("Peek at current standings (bakers shown). Keep this off the TV!")
